@@ -1,0 +1,22 @@
+5
+A
+Chuan bi nguyen lieu
+3
+B
+Gia cong
+5
+C
+Son san pham
+2
+D
+Lap rap
+4
+E
+Kiem tra
+2
+5
+A B
+A C
+B D
+C D
+D E
