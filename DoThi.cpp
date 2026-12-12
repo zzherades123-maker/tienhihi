@@ -54,7 +54,7 @@ bool DoThi::xoaCongDoan(const string& ma) {
 bool DoThi::themQuanHe(const string& maTruoc, const string& maSau) {
     int u = timViTri(maTruoc);
     int v = timViTri(maSau);
-    if (u == -1 || v == -1) return false;
+    if (u == -1 || v == -1 || u ==     v) return false;
 
     for (int x : adj[u]) {
         if (x == v) return false; // Khong them canh trung
@@ -135,7 +135,11 @@ bool DoThi::topoKahn(vector<int>& thuTu) const {
             if (bacVao[v] == 0) q.push(v);
         }
     }
-    return (int)thuTu.size() == n;
+    if ((int)thuTu.size() != n) {
+        thuTu.clear();
+        return false;
+    }
+    return true;
 }
 
 void DoThi::dfsTopo(int u, vector<int>& trangThai,
@@ -144,8 +148,10 @@ void DoThi::dfsTopo(int u, vector<int>& trangThai,
     for (int v : adj[u]) {
         if (trangThai[v] == 1) {
             coCT = true;
-        } else if (trangThai[v] == 0) {
+        }
+        if (trangThai[v] == 0) {
             dfsTopo(v, trangThai, thuTu, coCT);
+            if (coCT) return;
         }
     }
     trangThai[u] = 2;
