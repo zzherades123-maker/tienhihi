@@ -3,12 +3,15 @@
 
 #include "DoThi.h"
 #include <vector>
-
+using namespace std;
 struct KetQuaLich {
-    std::vector<int> thuTu;
-    std::vector<int> ES;
-    std::vector<int> EF;
-    std::vector<int> duongGang;
+    vector<int> thuTu;
+    vector<int> ES;
+    vector<int> EF;
+    vector<int> duongGang;
+    vector<int> LS;      // Thoi diem bat dau muon nhat
+    vector<int> LF;      // Thoi diem ket thuc muon nhat
+    vector<int> duTru;
     int tongThoiGian;
 };
 
