@@ -39,6 +39,22 @@ bool LichSanXuat::tinhLich(const DoThi& doThi, KetQuaLich& kq) const {
         }
     }
     kq.tongThoiGian = maxTime;
+    
+    // Mo rong: tinh thoi diem muon nhat (LS, LF) va do du tru.
+    // Duyet nguoc thu tu topo: LF[u] = min(LS[v]) voi moi v sau u;
+    // cong doan khong co canh ra thi LF = tong thoi gian.
+    kq.LS.assign(n, 0);
+    kq.LF.assign(n, 0);
+    kq.duTru.assign(n, 0);
+    for (int i = (int)kq.thuTu.size() - 1; i >= 0; --i) {
+        int u = kq.thuTu[i];
+        kq.LF[u] = kq.tongThoiGian;
+        for (int v : adj[u]) {
+            if (kq.LS[v] < kq.LF[u]) kq.LF[u] = kq.LS[v];
+        }
+        kq.LS[u] = kq.LF[u] - ds[u].thoiLuong;
+        kq.duTru[u] = kq.LS[u] - kq.ES[u];
+    }
 
     // Truy vet mot duong gang.
     while (cuoi != -1) {
@@ -51,16 +67,33 @@ bool LichSanXuat::tinhLich(const DoThi& doThi, KetQuaLich& kq) const {
 
 void LichSanXuat::xuatLich(const DoThi& doThi, const KetQuaLich& kq) const {
     const vector<CongDoan>& ds = doThi.layDanhSach();
-    cout << "\n===== LICH SAN XUAT SOM NHAT =====\n";
-    cout << left << setw(12) << "Ma" << setw(28) << "Ten cong doan"
-         << setw(14) << "Thoi luong" << setw(12) << "Bat dau"
-         << "Ket thuc\n";
-    cout << string(80, '-') << "\n";
 
-    for (int u : kq.thuTu) {
-        cout << left << setw(12) << ds[u].ma << setw(28) << ds[u].ten
-             << setw(14) << ds[u].thoiLuong << setw(12) << kq.ES[u]
-             << kq.EF[u] << "\n";
+    // Thu tu topo chi la thu tu thuc hien hop le, KHONG phai lich thoi gian.
+    cout << "\nThu tu topo (Kahn): ";
+    for (int i = 0; i < (int)kq.thuTu.size(); ++i) {
+        cout << ds[kq.thuTu[i]].ma;
+        if (i + 1 < (int)kq.thuTu.size()) cout << " -> ";
+    }
+    cout << "\n";
+
+    // Lich thoi gian: sap xep theo thoi diem bat dau som nhat.
+    vector<int> theoGio = kq.thuTu;
+    stable_sort(theoGio.begin(), theoGio.end(),
+                [&kq](int a, int b) { return kq.ES[a] < kq.ES[b]; });
+
+    cout << "\n===== LICH SAN XUAT SOM NHAT =====\n";
+    cout << left << setw(10) << "Ma" << setw(26) << "Ten cong doan"
+         << setw(12) << "Thoi luong" << setw(10) << "Bat dau"
+         << setw(10) << "Ket thuc" << setw(12) << "Muon nhat"
+         << setw(10) << "Du tru" << "Gang\n";
+    cout << string(96, '-') << "\n";
+
+    for (int u : theoGio) {
+        cout << left << setw(10) << ds[u].ma << setw(26) << ds[u].ten
+             << setw(12) << ds[u].thoiLuong << setw(10) << kq.ES[u]
+             << setw(10) << kq.EF[u] << setw(12) << kq.LS[u]
+             << setw(10) << kq.duTru[u]
+             << (kq.duTru[u] == 0 ? "*" : "") << "\n";
     }
 
     cout << "\nTong thoi gian hoan thanh san pham: "
@@ -80,11 +113,15 @@ bool LichSanXuat::xuatFile(const DoThi& doThi, const KetQuaLich& kq,
 
     const vector<CongDoan>& ds = doThi.layDanhSach();
     out << "LICH SAN XUAT SOM NHAT\n";
-    out << "Ma\tTen\tThoiLuong\tBatDau\tKetThuc\n";
-    for (int u : kq.thuTu) {
+    out << "Ma\tTen\tThoiLuong\tBatDau\tKetThuc\tBatDauMuonNhat\tKetThucMuonNhat\tDuTru\n";
+     vector<int> theoGio = kq.thuTu;
+    stable_sort(theoGio.begin(), theoGio.end(),
+                [&kq](int a, int b) { return kq.ES[a] < kq.ES[b]; });
+    for (int u : theoGio) {
         out << ds[u].ma << "\t" << ds[u].ten << "\t"
             << ds[u].thoiLuong << "\t" << kq.ES[u] << "\t"
-            << kq.EF[u] << "\n";
+            << kq.EF[u] << "\t" << kq.LS[u] << "\t" << kq.LF[u] << "\t"
+            << kq.duTru[u] << "\n";
     }
     out << "Tong thoi gian: " << kq.tongThoiGian << "\n";
     out << "Mot duong gang: ";
