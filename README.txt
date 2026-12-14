@@ -28,6 +28,8 @@ g++ -std=c++11 main.cpp DoThi.cpp LichSanXuat.cpp -o De06.exe
 - Chon muc 10 de tinh lich san xuat va duong gang.
 - Chon muc 13 de xuat lich ra file.
 
+& "$env:TEMP\chay_test.exe"
+
 4. Y NGHIA CAC THUAT TOAN
 - Kahn: Sap xep topo bang bac vao va queue. O(V + E).
 - DFS: Sap xep topo bang DFS va 3 trang thai 0, 1, 2. O(V + E).
